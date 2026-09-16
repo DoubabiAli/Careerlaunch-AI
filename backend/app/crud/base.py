@@ -1,4 +1,5 @@
 from typing import Generic, Type, TypeVar
+from uuid import UUID
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -21,7 +22,7 @@ class CRUDBase(
     def get(
         self,
         db: Session,
-        id,
+        id: UUID,
     ) -> ModelType | None:
         return db.get(self.model, id)
 
@@ -41,7 +42,7 @@ class CRUDBase(
         obj_in: CreateSchemaType,
     ) -> ModelType:
         db_obj = self.model(
-            **obj_in.model_dump()
+            **obj_in.model_dump(mode="json")
         )
 
         db.add(db_obj)
@@ -57,7 +58,8 @@ class CRUDBase(
         obj_in: UpdateSchemaType,
     ) -> ModelType:
         update_data = obj_in.model_dump(
-            exclude_unset=True
+            mode="json",
+            exclude_unset=True,
         )
 
         for field, value in update_data.items():
